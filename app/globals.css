@@ -1,0 +1,316 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Design tokens — Japanese aesthetic palette
+   Defined as CSS variables so every component can read the
+   "current" color without hardcoding. The `.dark` class on
+   <html> flips the variables to dark-mode values.
+   ============================================================ */
+
+:root {
+  /* Light mode (default) */
+  --bg-page: #FFF5F8;
+  --bg-section-alt: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border-card: #F4C0D1;
+
+  --accent: #993556;
+  --heading: #2C2C2A;
+  --body: #5F5E5A;
+
+  --tag-bg: #FFF0F5;
+  --tag-text: #993556;
+
+  --btn-primary-bg: #993556;
+  --btn-primary-text: #FFFFFF;
+  --btn-outline-border: #ED93B1;
+  --btn-outline-text: #993556;
+
+  --hero-top: #F4C0D1;
+  --hero-bottom: #FFFFFF;
+
+  --shadow-hover: 0 10px 28px -10px rgba(153, 53, 86, 0.35);
+}
+
+.dark {
+  /* Dark mode */
+  --bg-page: #1E1E1E;
+  --bg-section-alt: #2C2C2A;
+  --bg-card: #2C2C2A;
+  --border-card: #993556;
+
+  --accent: #F4C0D1;
+  --heading: #F4C0D1;
+  --body: #B4B2A9;
+
+  --tag-bg: #993556;
+  --tag-text: #F4C0D1;
+
+  --btn-primary-bg: #993556;
+  --btn-primary-text: #FFFFFF;
+  --btn-outline-border: #ED93B1;
+  --btn-outline-text: #ED93B1;
+
+  --hero-top: #993556;
+  --hero-bottom: #2C2C2A;
+
+  --shadow-hover: 0 10px 28px -10px rgba(244, 192, 209, 0.25);
+}
+
+/* ============================================================
+   Base styles
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--body);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--heading);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 { font-size: 36px; }
+h2 { font-size: 24px; }
+
+/* ============================================================
+   Reusable component classes (kept small — sections use these
+   instead of hardcoding colors, per the spec's code rules).
+   ============================================================ */
+
+@layer components {
+  /* Modern card — left accent stripe + hover glow.
+     The ::before is the colored stripe, ::after is the soft gradient
+     border/glow revealed on hover. */
+  .card {
+    position: relative;
+    background-color: var(--bg-card);
+    border: 0.5px solid var(--border-card);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease,
+      background-color 0.3s ease, border-color 0.3s ease;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(
+      180deg,
+      var(--accent) 0%,
+      var(--border-card) 100%
+    );
+    transition: width 0.25s ease;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 12px;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--accent),
+      transparent 40%,
+      var(--border-card)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: var(--shadow-hover);
+  }
+  .card:hover::before {
+    width: 6px;
+  }
+  .card:hover::after {
+    opacity: 1;
+  }
+
+  /* Timeline row — wraps a card and renders a vertical rail + dot */
+  .timeline-item {
+    position: relative;
+    padding-left: 48px;
+  }
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: -20px;
+    width: 2px;
+    background: linear-gradient(
+      180deg,
+      var(--border-card),
+      var(--accent)
+    );
+    opacity: 0.5;
+  }
+  .timeline-item:last-child::before {
+    bottom: 50%;
+  }
+  .timeline-item::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 22px;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--bg-page), 0 0 14px rgba(153, 53, 86, 0.45);
+    transition: transform 0.25s ease;
+  }
+  .timeline-item:hover::after {
+    transform: scale(1.25);
+  }
+
+  /* Big pink index badge (01, 02, 03) for project cards */
+  .index-badge {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--button-pink));
+    -webkit-background-clip: text;
+            background-clip: text;
+    color: transparent;
+    letter-spacing: -2px;
+  }
+
+  .tag {
+    display: inline-block;
+    background-color: var(--tag-bg);
+    color: var(--tag-text);
+    border-radius: 9999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    font-weight: 600;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .btn-primary:hover {
+    transform: scale(1.04);
+    filter: brightness(1.08);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background-color: transparent;
+    border: 1px solid var(--btn-outline-border);
+    color: var(--btn-outline-text);
+    font-weight: 600;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  .btn-outline:hover {
+    transform: scale(1.04);
+    background-color: var(--tag-bg);
+  }
+
+  .section {
+    padding: 80px 24px;
+    transition: background-color 0.3s ease;
+  }
+  .section-alt {
+    background-color: var(--bg-section-alt);
+  }
+
+  .section-heading {
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 32px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
+/* ============================================================
+   Hero animations
+   ============================================================ */
+
+@keyframes float-petal {
+  0%   { transform: translateY(-10vh) translateX(0) rotate(0deg);   opacity: 0; }
+  10%  { opacity: 0.7; }
+  50%  { transform: translateY(45vh) translateX(40px) rotate(180deg); }
+  100% { transform: translateY(110vh) translateX(-20px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.4); opacity: 0.6; }
+}
+
+@keyframes bounce-arrow {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(8px); }
+}
+
+.petal {
+  position: absolute;
+  top: -40px;
+  font-size: 20px;
+  user-select: none;
+  pointer-events: none;
+  animation: float-petal linear infinite;
+}
+
+.pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+.scroll-arrow {
+  animation: bounce-arrow 1.8s ease-in-out infinite;
+}
